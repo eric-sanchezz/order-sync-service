@@ -1,8 +1,19 @@
 name: CI
 
+# Changes that only touch documentation cannot break the build, so they do not run it. Branches are checked through
+# their pull request; to check one without a pull request, run the workflow by hand.
 on:
   push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
   pull_request:
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+# A new push to a pull request cancels its previous run. Runs on main are never cancelled (each one is its own group).
+concurrency:
+  group: ci-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   build:
